@@ -15,6 +15,9 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullAndEmptySource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -238,6 +241,51 @@ class TarefaServiceTest {
         void deveLancarBadRequestQuandoIdVazio(){
             ResponseStatusException ex = assertThrows(ResponseStatusException.class,
                     () -> service.cancelar(""));
+
+            assertEquals(HttpStatus.BAD_REQUEST, ex.getStatusCode());
+            verifyNoInteractions(repository);
+        }
+
+    }
+
+    @Nested
+    @DisplayName("RF-04 - Finalizar Tarefa")
+    class FinalizarTests {
+
+        @ParameterizedTest(name = "Deve alterar status de {0} para Feita")
+        @ValueSource(strings = {
+                Tarefa.STATUS_A_FAZER,
+                Tarefa.STATUS_FAZENDO,
+                Tarefa.STATUS_FEITA,
+                Tarefa.STATUS_CANCELADA
+        })
+        void deveAlterarStatusParaFeita(String statusInicial) {
+            Tarefa existente = new Tarefa("t1", "Criar Repo", statusInicial, false, null);
+            when(repository.findById("t1")).thenReturn(Optional.of(existente));
+            when(repository.save(any(Tarefa.class))).thenAnswer(inv -> inv.getArgument(0));
+
+            Tarefa finalizada = service.finalizar("t1");
+
+            assertEquals(Tarefa.STATUS_FEITA, finalizada.getStatus());
+            verify(repository).save(existente);
+        }
+
+        @Test
+        void deveLancarNotFoundQuandoTarefaInexistente(){
+            when(repository.findById("t1")).thenReturn(Optional.empty());
+            ResponseStatusException ex = assertThrows(ResponseStatusException.class,
+                    () -> service.finalizar("t1"));
+
+            assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
+            verify(repository, never()).save(any());
+        }
+
+        @ParameterizedTest
+        @NullAndEmptySource
+        @ValueSource(strings = "     ")
+        void deveLancarBadRequestQuandoIdInvalido(String id){
+            ResponseStatusException ex = assertThrows(ResponseStatusException.class,
+                    () -> service.finalizar(null));
 
             assertEquals(HttpStatus.BAD_REQUEST, ex.getStatusCode());
             verifyNoInteractions(repository);
