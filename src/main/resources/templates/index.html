@@ -16,10 +16,32 @@
                    placeholder="Digite o título da tarefa..." maxlength="255" required>
             <button class="btn btn-primary" id="btn-adicionar" type="submit">Adicionar</button>
         </form>
-        <div class="form-check mb-4">
-            <input class="form-check-input" type="checkbox" id="nova-tarefa-prioridade">
-            <label class="form-check-label" for="nova-tarefa-prioridade">Marcar como prioridade</label>
+        <div class="row g-3 mb-4">
+            <div class="col-sm-6">
+                <label class="form-label" for="nova-tarefa-data-limite">Data limite (opcional)</label>
+                <input class="form-control" type="date" id="nova-tarefa-data-limite">
+            </div>
+            <div class="col-sm-6 d-flex align-items-end">
+                <div class="form-check mb-2">
+                    <input class="form-check-input" type="checkbox" id="nova-tarefa-prioridade">
+                    <label class="form-check-label" for="nova-tarefa-prioridade">Marcar como prioridade</label>
+                </div>
+            </div>
         </div>
+        <form id="form-filtros" class="row g-2 align-items-end mb-4">
+            <div class="col-sm-6 col-md-4">
+                <label class="form-label" for="filtro-data-limite-de">Data inicial</label>
+                <input class="form-control" type="date" id="filtro-data-limite-de">
+            </div>
+            <div class="col-sm-6 col-md-4">
+                <label class="form-label" for="filtro-data-limite-ate">Data final</label>
+                <input class="form-control" type="date" id="filtro-data-limite-ate">
+            </div>
+            <div class="col-auto">
+                <button class="btn btn-primary" type="submit">Pesquisar período</button>
+                <button class="btn btn-outline-secondary" id="limpar-filtros" type="button">Limpar</button>
+            </div>
+        </form>
         <div id="mensagem" class="alert d-none" role="alert" aria-live="polite"></div>
 
         <div class="row g-3" id="quadro-tarefas">

@@ -37,7 +37,16 @@ function opcoesJson(metodo, corpo) {
 
 async function carregarTarefas() {
     try {
-        const tarefas = await requisitar(API_URL);
+        const parametros = new URLSearchParams();
+        [
+            ['dataLimiteDe', 'filtro-data-limite-de'],
+            ['dataLimiteAte', 'filtro-data-limite-ate']
+        ].forEach(([parametro, campoId]) => {
+            const valor = document.getElementById(campoId).value.trim();
+            if (valor) parametros.set(parametro, valor);
+        });
+        const url = parametros.size ? `${API_URL}?${parametros}` : API_URL;
+        const tarefas = await requisitar(url);
         renderizar(tarefas);
         mensagem.className = 'alert d-none';
     } catch (erro) {
@@ -105,6 +114,13 @@ function criarCartao(tarefa) {
     }
     corpo.appendChild(cabecalho);
 
+    if (tarefa.dataLimite) {
+        const prazo = document.createElement('p');
+        prazo.className = 'text-muted small mt-2 mb-0';
+        prazo.textContent = `Data limite: ${new Date(`${tarefa.dataLimite}T00:00:00`).toLocaleDateString('pt-BR')}`;
+        corpo.appendChild(prazo);
+    }
+
     const acoes = document.createElement('div');
     acoes.className = 'task-actions d-flex flex-wrap gap-2 mt-3';
 
@@ -170,19 +186,34 @@ function renderizar(tarefas) {
 document.getElementById('form-tarefa').addEventListener('submit', async evento => {
     evento.preventDefault();
     const campoTitulo = document.getElementById('nova-tarefa-titulo');
+    const campoDataLimite = document.getElementById('nova-tarefa-data-limite');
     const prioridade = document.getElementById('nova-tarefa-prioridade');
     const titulo = campoTitulo.value.trim();
     if (!titulo) return;
 
     try {
-        await requisitar(API_URL, opcoesJson('POST', { titulo, prioridade: prioridade.checked }));
+        await requisitar(API_URL, opcoesJson('POST', {
+            titulo,
+            prioridade: prioridade.checked,
+            dataLimite: campoDataLimite.value || null
+        }));
         campoTitulo.value = '';
+        campoDataLimite.value = '';
         prioridade.checked = false;
         mensagem.className = 'alert d-none';
         await carregarTarefas();
     } catch (erro) {
         mostrarMensagem(`Não foi possível criar a tarefa: ${erro.message}`);
     }
+});
+
+document.getElementById('form-filtros').addEventListener('submit', evento => {
+    evento.preventDefault();
+    carregarTarefas();
+});
+document.getElementById('limpar-filtros').addEventListener('click', () => {
+    document.getElementById('form-filtros').reset();
+    carregarTarefas();
 });
 
 document.querySelectorAll('.drop-zone').forEach(zona => {
