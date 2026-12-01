@@ -1,4 +1,4 @@
-package br.edu.les.listatarefas.controllerTest;
+package br.edu.les.listatarefas.ControllerTest;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
