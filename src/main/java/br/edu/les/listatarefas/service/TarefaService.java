@@ -112,6 +112,10 @@ public class TarefaService {
     }
 
     public Tarefa cancelar(String id) {
+        if (id == null || id.isBlank()){
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Informe um ID válido");
+        }
+
         Tarefa tarefa = buscar(id);
         tarefa.setStatus(Tarefa.STATUS_CANCELADA);
         return repository.save(tarefa);
