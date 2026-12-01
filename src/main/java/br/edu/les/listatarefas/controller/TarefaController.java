@@ -1,6 +1,7 @@
 package br.edu.les.listatarefas.controller;
 
 import java.net.URI;
+import java.time.LocalDate;
 import java.util.List;
 
 import br.edu.les.listatarefas.dto.PrioridadeRequest;
@@ -33,8 +34,10 @@ public class TarefaController {
             @RequestParam(required = false) String id,
             @RequestParam(required = false) String titulo,
             @RequestParam(required = false) String status,
-            @RequestParam(required = false) Boolean prioridade) {
-        return service.listar(id, titulo, status, prioridade);
+            @RequestParam(required = false) Boolean prioridade,
+            @RequestParam(required = false) LocalDate dataLimiteDe,
+            @RequestParam(required = false) LocalDate dataLimiteAte) {
+        return service.listar(id, titulo, status, prioridade, dataLimiteDe, dataLimiteAte);
     }
 
     @GetMapping("/finalizadas")

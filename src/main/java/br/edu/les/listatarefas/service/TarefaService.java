@@ -1,5 +1,6 @@
 package br.edu.les.listatarefas.service;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -29,9 +30,20 @@ public class TarefaService {
     }
 
     @Transactional(readOnly = true)
-    public List<Tarefa> listar(String id, String titulo, String status, Boolean prioridade) {
+    public List<Tarefa> listar(
+            String id,
+            String titulo,
+            String status,
+            Boolean prioridade,
+            LocalDate dataLimiteDe,
+            LocalDate dataLimiteAte) {
         validarStatusOpcional(status);
-        return repository.pesquisar(textoOuNulo(id), textoOuNulo(titulo), status, prioridade);
+        if (dataLimiteDe != null && dataLimiteAte != null && dataLimiteDe.isAfter(dataLimiteAte)) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "A data inicial não pode ser posterior à data final");
+        }
+        return repository.pesquisar(
+                textoOuNulo(id), textoOuNulo(titulo), status, prioridade, dataLimiteDe, dataLimiteAte);
     }
 
     @Transactional(readOnly = true)
@@ -61,7 +73,8 @@ public class TarefaService {
                 id,
                 request.titulo().trim(),
                 status,
-                Boolean.TRUE.equals(request.prioridade())));
+                Boolean.TRUE.equals(request.prioridade()),
+                request.dataLimite()));
     }
 
     public Tarefa atualizar(String id, TarefaRequest request) {
@@ -78,6 +91,9 @@ public class TarefaService {
         }
         if (request.prioridade() != null) {
             tarefa.setPrioridade(request.prioridade());
+        }
+        if (request.dataLimite() != null) {
+            tarefa.setDataLimite(request.dataLimite());
         }
         return repository.save(tarefa);
     }

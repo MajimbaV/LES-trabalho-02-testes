@@ -1,5 +1,7 @@
 package br.edu.les.listatarefas.modelo;
 
+import java.time.LocalDate;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
@@ -25,14 +27,17 @@ public class Tarefa {
     @Column(nullable = false)
     private boolean prioridade;
 
+    private LocalDate dataLimite;
+
     protected Tarefa() {
     }
 
-    public Tarefa(String id, String titulo, String status, boolean prioridade) {
+    public Tarefa(String id, String titulo, String status, boolean prioridade, LocalDate dataLimite) {
         this.id = id;
         this.titulo = titulo;
         this.status = status;
         this.prioridade = prioridade;
+        this.dataLimite = dataLimite;
     }
 
     public String getId() {
@@ -61,5 +66,13 @@ public class Tarefa {
 
     public void setPrioridade(boolean prioridade) {
         this.prioridade = prioridade;
+    }
+
+    public LocalDate getDataLimite() {
+        return dataLimite;
+    }
+
+    public void setDataLimite(LocalDate dataLimite) {
+        this.dataLimite = dataLimite;
     }
 }
