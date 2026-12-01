@@ -1,5 +1,11 @@
 # LES-trabalho-02-testes
 
+## Banco de dados
+
+A aplicação usa H2 em arquivo local (`data/lista_tarefas.mv.db`), sem precisar instalar ou configurar outro servidor de banco. Os dados permanecem após reiniciar a aplicação. O console web fica disponível em `/h2-console`; use a URL JDBC `jdbc:h2:file:./data/lista_tarefas`, usuário `sa` e senha vazia.
+
+Os testes usam automaticamente um banco H2 em memória, separado do arquivo local. Assim, os testes de integração não alteram os dados de desenvolvimento.
+
 
 ## Requisitos
 
