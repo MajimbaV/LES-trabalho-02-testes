@@ -122,6 +122,10 @@ public class TarefaService {
     }
 
     public Tarefa finalizar(String id) {
+        if (id == null || id.isBlank()){
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Informe um ID válido");
+        }
+
         Tarefa tarefa = buscar(id);
         tarefa.setStatus(Tarefa.STATUS_FEITA);
         return repository.save(tarefa);
