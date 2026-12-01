@@ -1,9 +1,13 @@
-package br.edu.les.listatarefas;
+package br.edu.les.listatarefas.service;
 
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
+import br.edu.les.listatarefas.dto.PrioridadeRequest;
+import br.edu.les.listatarefas.dto.TarefaRequest;
+import br.edu.les.listatarefas.modelo.Tarefa;
+import br.edu.les.listatarefas.repository.TarefaRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
