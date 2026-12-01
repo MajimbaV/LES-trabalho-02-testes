@@ -1,7 +1,8 @@
-package br.edu.les.listatarefas;
+package br.edu.les.listatarefas.repository;
 
 import java.util.List;
 
+import br.edu.les.listatarefas.modelo.Tarefa;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
