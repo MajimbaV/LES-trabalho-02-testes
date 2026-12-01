@@ -163,6 +163,7 @@ class TarefaServiceTest {
                     () -> service.definirPrioridade(null, new PrioridadeRequest(true)));
 
             assertEquals(HttpStatus.BAD_REQUEST, ex.getStatusCode());
+            verifyNoInteractions(repository);
         }
 
         @Test
@@ -171,6 +172,7 @@ class TarefaServiceTest {
                     () -> service.definirPrioridade("", new PrioridadeRequest(true)));
 
             assertEquals(HttpStatus.BAD_REQUEST, ex.getStatusCode());
+            verifyNoInteractions(repository);
         }
 
         @Test
@@ -185,4 +187,61 @@ class TarefaServiceTest {
 
     }
 
+    @Nested
+    @DisplayName("RF-03: Cancelar tarefa existente")
+    class CancelarTests {
+
+        @Test
+        void deveAlterarStatusParaCancelada() {
+            Tarefa existente = new Tarefa("t1", "Revisar PR", Tarefa.STATUS_A_FAZER, false, null);
+            when(repository.findById("t1")).thenReturn(Optional.of(existente));
+            when(repository.save(any(Tarefa.class))).thenAnswer(inv -> inv.getArgument(0));
+
+            Tarefa cancelada = service.cancelar("t1");
+
+            assertEquals(Tarefa.STATUS_CANCELADA, cancelada.getStatus());
+            verify(repository).save(existente);
+        }
+
+        @Test
+        void deveManterStatusCancelada(){
+            Tarefa existente = new Tarefa("t1", "Subir PR", Tarefa.STATUS_CANCELADA, false, null);
+            when(repository.findById("t1")).thenReturn(Optional.of(existente));
+            when(repository.save(any(Tarefa.class))).thenAnswer(inv -> inv.getArgument(0));
+
+            Tarefa cancelada = service.cancelar("t1");
+
+            assertEquals(Tarefa.STATUS_CANCELADA, cancelada.getStatus());
+            verify(repository).save(existente);
+        }
+
+        @Test
+        void deveLancarNotFoundQuandoTarefaInexistente(){
+            when(repository.findById("t1")).thenReturn(Optional.empty());
+            ResponseStatusException ex = assertThrows(ResponseStatusException.class,
+                    () -> service.cancelar("t1"));
+
+            assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
+            verify(repository, never()).save(any());
+        }
+
+        @Test
+        void deveLancarBadRequestQuandoIdNull(){
+            ResponseStatusException ex = assertThrows(ResponseStatusException.class,
+                    () -> service.cancelar(null));
+
+            assertEquals(HttpStatus.BAD_REQUEST, ex.getStatusCode());
+            verifyNoInteractions(repository);
+        }
+
+        @Test
+        void deveLancarBadRequestQuandoIdVazio(){
+            ResponseStatusException ex = assertThrows(ResponseStatusException.class,
+                    () -> service.cancelar(""));
+
+            assertEquals(HttpStatus.BAD_REQUEST, ex.getStatusCode());
+            verifyNoInteractions(repository);
+        }
+
+    }
 }
