@@ -194,9 +194,15 @@ class TarefaServiceTest {
     @DisplayName("RF-03: Cancelar tarefa existente")
     class CancelarTests {
 
-        @Test
-        void deveAlterarStatusParaCancelada() {
-            Tarefa existente = new Tarefa("t1", "Revisar PR", Tarefa.STATUS_A_FAZER, false, null);
+        @ParameterizedTest(name = "Deve alterar status de {0} para Cancelada")
+        @ValueSource(strings = {
+                Tarefa.STATUS_A_FAZER,
+                Tarefa.STATUS_FAZENDO,
+                Tarefa.STATUS_FEITA,
+                Tarefa.STATUS_CANCELADA
+        })
+        void deveAlterarStatusParaCancelada(String statusInicial) {
+            Tarefa existente = new Tarefa("t1", "Revisar PR", statusInicial, false, null);
             when(repository.findById("t1")).thenReturn(Optional.of(existente));
             when(repository.save(any(Tarefa.class))).thenAnswer(inv -> inv.getArgument(0));
 
@@ -228,17 +234,10 @@ class TarefaServiceTest {
             verify(repository, never()).save(any());
         }
 
-        @Test
-        void deveLancarBadRequestQuandoIdNull(){
-            ResponseStatusException ex = assertThrows(ResponseStatusException.class,
-                    () -> service.cancelar(null));
-
-            assertEquals(HttpStatus.BAD_REQUEST, ex.getStatusCode());
-            verifyNoInteractions(repository);
-        }
-
-        @Test
-        void deveLancarBadRequestQuandoIdVazio(){
+        @ParameterizedTest
+        @NullAndEmptySource
+        @ValueSource(strings = {"     "})
+        void deveLancarBadRequestQuandoIdVazio(String id){
             ResponseStatusException ex = assertThrows(ResponseStatusException.class,
                     () -> service.cancelar(""));
 
