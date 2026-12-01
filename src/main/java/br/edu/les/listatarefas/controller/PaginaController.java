@@ -1,4 +1,4 @@
-package br.edu.les.listatarefas;
+package br.edu.les.listatarefas.controller;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;

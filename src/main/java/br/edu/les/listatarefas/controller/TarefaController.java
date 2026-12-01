@@ -1,8 +1,12 @@
-package br.edu.les.listatarefas;
+package br.edu.les.listatarefas.controller;
 
 import java.net.URI;
 import java.util.List;
 
+import br.edu.les.listatarefas.dto.PrioridadeRequest;
+import br.edu.les.listatarefas.dto.TarefaRequest;
+import br.edu.les.listatarefas.modelo.Tarefa;
+import br.edu.les.listatarefas.service.TarefaService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
