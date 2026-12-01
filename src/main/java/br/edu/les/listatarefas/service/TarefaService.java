@@ -102,6 +102,10 @@ public class TarefaService {
         if (request.prioridade() == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Informe o valor de prioridade");
         }
+        if (id == null || id.isBlank()){
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Informe um ID válido");
+        }
+
         Tarefa tarefa = buscar(id);
         tarefa.setPrioridade(request.prioridade());
         return repository.save(tarefa);
