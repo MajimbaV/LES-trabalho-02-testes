@@ -1,0 +1,107 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+body {
+    min-height: 100vh;
+    margin: 0;
+    padding: 20px 0;
+    color: #333;
+    font-family: 'Inter', sans-serif;
+    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+}
+
+.container {
+    max-width: 1200px;
+    padding: 30px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.88);
+    box-shadow: 0 8px 32px rgba(31, 38, 135, 0.15);
+    backdrop-filter: blur(10px);
+}
+
+h1 {
+    color: #2c3e50;
+    font-weight: 700;
+}
+
+h2.card-header {
+    margin: 0;
+    border-radius: 12px 12px 0 0;
+    font-size: 1rem;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
+
+.card.bg-light {
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    border-radius: 12px;
+    background: rgba(248, 249, 250, 0.6) !important;
+}
+
+.task-card {
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    border-radius: 8px;
+    background: #fff;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.task-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1) !important;
+}
+
+.task-priority {
+    border-left: 4px solid #ffc107;
+}
+
+.task-actions .btn {
+    border-radius: 6px;
+    font-weight: 500;
+}
+
+#nova-tarefa-titulo {
+    border-radius: 8px 0 0 8px;
+}
+
+#btn-adicionar {
+    border: 0;
+    border-radius: 0 8px 8px 0;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    font-weight: 600;
+}
+
+.drag-handle {
+    flex-shrink: 0;
+    color: #aaa;
+    cursor: grab;
+    font-size: 1rem;
+    user-select: none;
+}
+
+.drag-handle:active {
+    cursor: grabbing;
+}
+
+.dragging-ghost {
+    border: 2px dashed #667eea !important;
+    opacity: 0.4;
+    transform: rotate(2deg);
+}
+
+.drop-zone {
+    min-height: 90px;
+    border-radius: 8px;
+    transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.drop-zone.drag-over {
+    background: rgba(102, 126, 234, 0.08) !important;
+    box-shadow: inset 0 0 0 2px #667eea;
+}
+
+@media (max-width: 575.98px) {
+    .container {
+        margin-top: 1rem !important;
+        padding: 20px;
+    }
+}
