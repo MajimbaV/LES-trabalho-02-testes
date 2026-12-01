@@ -24,14 +24,15 @@ Os testes usam automaticamente um banco H2 em memória, separado do arquivo loca
 A API REST usa o prefixo `/api/tarefas`. Uma tarefa contém `id` (UUID), `titulo`,
 `status` (`A Fazer`, `Fazendo`, `Feita` ou `Cancelada`) e `prioridade` (booleano).
 Tarefas novas começam com status `A Fazer` e sem prioridade. O título é obrigatório.
+`dataLimite` é opcional e usa o formato `AAAA-MM-DD`.
 
 | Método | Rota | Descrição |
 |---|---|---|
-| `GET` | `/api/tarefas` | Lista tarefas; aceita filtros opcionais `id`, `titulo`, `status` e `prioridade` |
+| `GET` | `/api/tarefas` | Lista tarefas; aceita filtros opcionais `id`, `titulo`, `status`, `prioridade`, `dataLimiteDe` e `dataLimiteAte` |
 | `GET` | `/api/tarefas/finalizadas` | Lista somente tarefas com status `Feita` |
 | `GET` | `/api/tarefas/{id}` | Consulta uma tarefa |
-| `POST` | `/api/tarefas` | Cadastra uma tarefa; recebe `titulo` e, opcionalmente, `id`, `status` e `prioridade` |
-| `PUT` | `/api/tarefas/{id}` | Atualiza os atributos enviados (`titulo`, `status` e/ou `prioridade`) |
+| `POST` | `/api/tarefas` | Cadastra uma tarefa; recebe `titulo` e, opcionalmente, `id`, `status`, `prioridade` e `dataLimite` |
+| `PUT` | `/api/tarefas/{id}` | Atualiza os atributos enviados (`titulo`, `status`, `prioridade` e/ou `dataLimite`) |
 | `PATCH` | `/api/tarefas/{id}/prioridade` | Define a prioridade com `{"prioridade": true}` ou `false` |
 | `PATCH` | `/api/tarefas/{id}/cancelar` | Altera o status para `Cancelada` |
 | `PATCH` | `/api/tarefas/{id}/finalizar` | Altera o status para `Feita` |
@@ -39,15 +40,17 @@ Tarefas novas começam com status `A Fazer` e sem prioridade. O título é obrig
 
 Os filtros de texto por `id` e `titulo` não diferenciam maiúsculas de minúsculas e
 aceitam correspondência parcial. `status` aceita os valores indicados acima e
-`prioridade` aceita `true` ou `false`. IDs inexistentes retornam `404`; dados
-inválidos retornam `400`.
+`prioridade` aceita `true` ou `false`. `dataLimiteDe` e `dataLimiteAte` filtram
+tarefas pelo período de prazo, incluindo as datas informadas; ambos são opcionais.
+IDs inexistentes retornam `404`; dados inválidos retornam `400`.
 
 ## Interface web
 
 O quadro Kanban fica disponível na raiz da aplicação (`http://localhost:8080/`).
 Os arquivos de apresentação ficam em `src/main/resources/templates` e
-`src/main/resources/static`. A interface permite criar, editar, priorizar,
-cancelar, excluir e mover tarefas entre colunas.
+`src/main/resources/static`. A interface permite criar tarefas com data limite
+opcional, pesquisar por período de data limite, editar, priorizar, cancelar,
+excluir e mover tarefas entre colunas.
 
 ## Executar e testar
 
