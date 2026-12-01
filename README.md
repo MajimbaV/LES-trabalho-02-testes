@@ -18,3 +18,39 @@ Os testes usam automaticamente um banco H2 em memória, separado do arquivo loca
 | RF-05         | Listar as tarefas existentes        |
 | RF-06         | Listar tarefas finalizadas          |
 | RF-07         | Pesquisar por atributos das tarefas |
+
+## API
+
+A API REST usa o prefixo `/api/tarefas`. Uma tarefa contém `id` (UUID), `titulo`,
+`status` (`A Fazer`, `Fazendo`, `Feita` ou `Cancelada`) e `prioridade` (booleano).
+Tarefas novas começam com status `A Fazer` e sem prioridade. O título é obrigatório.
+
+| Método | Rota | Descrição |
+|---|---|---|
+| `GET` | `/api/tarefas` | Lista tarefas; aceita filtros opcionais `id`, `titulo`, `status` e `prioridade` |
+| `GET` | `/api/tarefas/finalizadas` | Lista somente tarefas com status `Feita` |
+| `GET` | `/api/tarefas/{id}` | Consulta uma tarefa |
+| `POST` | `/api/tarefas` | Cadastra uma tarefa; recebe `titulo` e, opcionalmente, `id`, `status` e `prioridade` |
+| `PUT` | `/api/tarefas/{id}` | Atualiza os atributos enviados (`titulo`, `status` e/ou `prioridade`) |
+| `PATCH` | `/api/tarefas/{id}/prioridade` | Define a prioridade com `{"prioridade": true}` ou `false` |
+| `PATCH` | `/api/tarefas/{id}/cancelar` | Altera o status para `Cancelada` |
+| `PATCH` | `/api/tarefas/{id}/finalizar` | Altera o status para `Feita` |
+| `DELETE` | `/api/tarefas/{id}` | Exclui uma tarefa permanentemente |
+
+Os filtros de texto por `id` e `titulo` não diferenciam maiúsculas de minúsculas e
+aceitam correspondência parcial. `status` aceita os valores indicados acima e
+`prioridade` aceita `true` ou `false`. IDs inexistentes retornam `404`; dados
+inválidos retornam `400`.
+
+## Interface web
+
+O quadro Kanban fica disponível na raiz da aplicação (`http://localhost:8080/`).
+Os arquivos de apresentação ficam em `src/main/resources/templates` e
+`src/main/resources/static`. A interface permite criar, editar, priorizar,
+cancelar, excluir e mover tarefas entre colunas.
+
+## Executar e testar
+
+Requer Java 21 e Maven. Inicie a aplicação com `mvn spring-boot:run` e execute os
+testes com `mvn test`. A aplicação usa o H2 em arquivo configurado acima; os testes
+usam um banco em memória isolado.
