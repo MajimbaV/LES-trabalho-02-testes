@@ -1,4 +1,4 @@
-package br.edu.les.listatarefas;
+package br.edu.les.listatarefas.dto;
 
 public record PrioridadeRequest(Boolean prioridade) {
 }
