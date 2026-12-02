@@ -53,6 +53,10 @@ public class TarefaService {
 
     @Transactional(readOnly = true)
     public Tarefa buscar(String id) {
+        if (id == null || id.isBlank()){
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Informe um ID válido");
+        }
+
         return repository.findById(id)
                 .orElseThrow(() -> naoEncontrada(id));
     }
