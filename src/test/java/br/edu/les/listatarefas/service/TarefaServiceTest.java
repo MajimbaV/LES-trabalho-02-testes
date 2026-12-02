@@ -5,6 +5,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 
 import br.edu.les.listatarefas.dto.PrioridadeRequest;
@@ -284,11 +285,82 @@ class TarefaServiceTest {
         @ValueSource(strings = "     ")
         void deveLancarBadRequestQuandoIdInvalido(String id){
             ResponseStatusException ex = assertThrows(ResponseStatusException.class,
-                    () -> service.finalizar(null));
+                    () -> service.finalizar(id));
 
             assertEquals(HttpStatus.BAD_REQUEST, ex.getStatusCode());
             verifyNoInteractions(repository);
         }
 
+    }
+
+    @Nested
+    @DisplayName("RF05 - Listar Tarefas Existentes")
+    class ListarExistentesTests {
+
+        @Test
+        void deveRetornarListaQuandoTarefasExistentes(){
+            Tarefa tarefaA = new Tarefa("t1", "Estudar BD2", Tarefa.STATUS_FEITA, false, null);
+            Tarefa tarefaB = new Tarefa("t2", "Estudar Laboratório de ESW", Tarefa.STATUS_FEITA, false, null);
+            Tarefa tarefaC = new Tarefa("t3", "Estudar Laboratório de Redes", Tarefa.STATUS_A_FAZER, false, null);
+
+            List<Tarefa> listaEsperada = List.of(tarefaA, tarefaB, tarefaC);
+            when(repository.pesquisar(null, null, null, null, null, null ))
+                    .thenReturn(listaEsperada);
+
+            List<Tarefa> listaRecebida = service.listar(null, null, null, null, null, null);
+
+            assertEquals(3, listaRecebida.size());
+            assertEquals(listaEsperada, listaRecebida);
+            verify(repository).pesquisar(null, null, null, null, null, null);
+        }
+
+        @Test
+        void deveRetornarListaVaziaQuandoTarefasInexistentes(){
+            List<Tarefa> listaEsperada = List.of();
+            when(repository.pesquisar(null, null, null, null, null, null ))
+                    .thenReturn(listaEsperada);
+
+            List<Tarefa> listaRecebida = service.listar(null, null, null, null, null, null);
+
+            assertEquals(0, listaRecebida.size());
+            assertTrue(listaRecebida.isEmpty());
+            assertEquals(listaEsperada, listaRecebida);
+            verify(repository).pesquisar(null, null, null, null, null, null);
+        }
+
+        @Test
+        void deveRetornarTarefaQuandoBuscaComIdExistente(){
+            String id = "t1";
+            Tarefa tarefaEsperada = new Tarefa(id, "Integrar o Login", Tarefa.STATUS_FEITA, false, null);
+            when(repository.findById(id)).thenReturn(Optional.of(tarefaEsperada));
+
+            Tarefa tarefaRecebida = service.buscar(id);
+
+            assertEquals(tarefaEsperada, tarefaRecebida);
+            verify(repository).findById(id);
+        }
+
+        @Test
+        void deveLancarNotFoundQuandoBuscaComIdInexistente(){
+            String id = "t1";
+            when(repository.findById(id)).thenReturn(Optional.empty());
+
+            ResponseStatusException ex = assertThrows(ResponseStatusException.class,
+                    () -> service.buscar(id));
+
+            assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
+            verify(repository).findById(id);
+        }
+
+        @ParameterizedTest
+        @NullAndEmptySource
+        @ValueSource(strings = {"    "})
+        void deveLancarBadRequestQuandoBuscaComIdInvalido(String id){
+            ResponseStatusException ex = assertThrows(ResponseStatusException.class,
+                    () -> service.buscar(id));
+
+            assertEquals(HttpStatus.BAD_REQUEST, ex.getStatusCode());
+            verifyNoInteractions(repository);
+        }
     }
 }
