@@ -363,4 +363,365 @@ class TarefaServiceTest {
             verifyNoInteractions(repository);
         }
     }
+
+    @Nested
+    @DisplayName("RF06 - Listar Tarefas Finalizadas")
+    class ListarFinalizadasTests{
+
+        @Test
+        void deveRetornarListaDeTarefasFinalizadas(){
+            Tarefa tarefaA = new Tarefa("t1", "Estudar BD2", Tarefa.STATUS_FEITA, false, null);
+            Tarefa tarefaB = new Tarefa("t2", "Estudar Laboratório de ESW", Tarefa.STATUS_FEITA, false, null);
+            Tarefa tarefaC = new Tarefa("t3", "Estudar POO", Tarefa.STATUS_FEITA, false, null);
+
+            List<Tarefa> listaEsperada = List.of(tarefaA, tarefaB, tarefaC);
+            when(repository.findByStatus(Tarefa.STATUS_FEITA)).thenReturn(listaEsperada);
+
+            List<Tarefa> listaRecebida = service.listarFinalizadas();
+
+            assertEquals(3, listaRecebida.size());
+            assertEquals(listaEsperada, listaRecebida);
+            verify(repository).findByStatus(Tarefa.STATUS_FEITA);
+        }
+
+        @Test
+        void deveRetornarListaVaziaQuandoSemTarefasFinalizadas(){
+            List<Tarefa> listaEsperada = List.of();
+            when(repository.findByStatus(Tarefa.STATUS_FEITA)).thenReturn(listaEsperada);
+
+            List<Tarefa> listaRecebida = service.listarFinalizadas();
+
+            assertTrue(listaRecebida.isEmpty());
+            assertEquals(listaEsperada, listaRecebida);
+            verify(repository).findByStatus(Tarefa.STATUS_FEITA);
+        }
+    }
+
+    @Nested
+    @DisplayName("RF07 - Pesquisar por Atributos")
+    class PesquisaAtributosTests{
+
+        @Test
+        void deveRetornarListaComIdCorrespondente(){
+            String idQuery = "tarefa";
+
+            Tarefa tarefaA = new Tarefa("tarefa-01", "Estudar BD2", Tarefa.STATUS_FEITA, false, null);
+            Tarefa tarefaC = new Tarefa("tarefa-03", "Estudar POO", Tarefa.STATUS_FEITA, false, null);
+
+            List<Tarefa> listaEsperada = List.of(tarefaA, tarefaC);
+            when(repository.pesquisar(idQuery, null, null, null, null, null))
+                    .thenReturn(listaEsperada);
+
+            List<Tarefa> listaRecebida = service.listar(idQuery, null, null, null, null, null);
+
+            assertEquals(2, listaRecebida.size());
+            assertEquals(listaEsperada, listaRecebida);
+            verify(repository).pesquisar(idQuery, null, null, null, null, null);
+        }
+
+        @Test
+        void deveTratarIdComEspacos(){
+            String idQuery = "tarefa";
+            String idQueryComEspacos = "    tarefa        ";
+
+            Tarefa tarefaA = new Tarefa("tarefa-01", "Estudar BD2", Tarefa.STATUS_FEITA, false, null);
+            Tarefa tarefaC = new Tarefa("tarefa-03", "Estudar POO", Tarefa.STATUS_FEITA, false, null);
+
+            List<Tarefa> listaEsperada = List.of(tarefaA, tarefaC);
+            when(repository.pesquisar(idQuery, null, null, null, null, null))
+                    .thenReturn(listaEsperada);
+
+            List<Tarefa> listaRecebida = service.listar(idQueryComEspacos, null, null, null, null, null);
+
+            assertEquals(2, listaRecebida.size());
+            assertEquals(listaEsperada, listaRecebida);
+            verify(repository).pesquisar(idQuery, null, null, null, null, null);
+        }
+
+
+        @ParameterizedTest
+        @NullAndEmptySource
+        @ValueSource(strings = {"  "})
+        void deveIgnorarIdVazioOuNulo(String idQuery){
+            Tarefa tarefaA = new Tarefa("tarefa-01", "Estudar BD2", Tarefa.STATUS_FEITA, false, null);
+            Tarefa tarefaB = new Tarefa("task-02", "Estudar LES", Tarefa.STATUS_FEITA, false, null);
+            Tarefa tarefaC = new Tarefa("t3", "Estudar POO", Tarefa.STATUS_FEITA, false, null);
+
+            List<Tarefa> listaEsperada = List.of(tarefaA, tarefaB, tarefaC);
+            when(repository.pesquisar(null, null, null, null, null, null))
+                    .thenReturn(listaEsperada);
+
+            List<Tarefa> listaRecebida = service.listar(idQuery, null, null, null, null, null);
+
+            assertEquals(3, listaRecebida.size());
+            assertEquals(listaEsperada, listaRecebida);
+            verify(repository).pesquisar(null, null, null, null, null, null);
+        }
+
+        @Test
+        void deveRetornarListaComTituloCorrespondente(){
+            String tituloQuery = "Estudar";
+
+            Tarefa tarefaA = new Tarefa("t1", "Estudar BD2", Tarefa.STATUS_FEITA, false, null);
+            Tarefa tarefaC = new Tarefa("t3", "Estudar POO", Tarefa.STATUS_FEITA, false, null);
+
+            List<Tarefa> listaEsperada = List.of(tarefaA, tarefaC);
+            when(repository.pesquisar(null, tituloQuery, null, null, null, null))
+                    .thenReturn(listaEsperada);
+
+            List<Tarefa> listaRecebida = service.listar(null, tituloQuery, null, null, null, null);
+
+            assertEquals(2, listaRecebida.size());
+            assertEquals(listaEsperada, listaRecebida);
+            verify(repository).pesquisar(null, tituloQuery, null, null, null, null);
+        }
+
+        @Test
+        void deveTratarTituloComEspacos(){
+            String tituloQuery = "Estudar";
+            String tituloQueryComEspacos = "    Estudar        ";
+
+            Tarefa tarefaA = new Tarefa("tarefa-01", "Estudar BD2", Tarefa.STATUS_FEITA, false, null);
+            Tarefa tarefaC = new Tarefa("tarefa-03", "Estudar POO", Tarefa.STATUS_FEITA, false, null);
+
+            List<Tarefa> listaEsperada = List.of(tarefaA, tarefaC);
+            when(repository.pesquisar(null, tituloQuery, null, null, null, null))
+                    .thenReturn(listaEsperada);
+
+            List<Tarefa> listaRecebida = service.listar(null, tituloQueryComEspacos, null, null, null, null);
+
+            assertEquals(2, listaRecebida.size());
+            assertEquals(listaEsperada, listaRecebida);
+            verify(repository).pesquisar(null, tituloQuery, null, null, null, null);
+        }
+
+        @ParameterizedTest
+        @NullAndEmptySource
+        @ValueSource(strings = {"  "})
+        void deveIgnorarTituloVazioOuNulo(String tituloQuery){
+            Tarefa tarefaA = new Tarefa("tarefa-01", "Estudar BD2", Tarefa.STATUS_FEITA, false, null);
+            Tarefa tarefaB = new Tarefa("task-02", "Estudar LES", Tarefa.STATUS_FEITA, false, null);
+            Tarefa tarefaC = new Tarefa("t3", "Estudar POO", Tarefa.STATUS_FEITA, false, null);
+
+            List<Tarefa> listaEsperada = List.of(tarefaA, tarefaB, tarefaC);
+            when(repository.pesquisar(null, null, null, null, null, null))
+                    .thenReturn(listaEsperada);
+
+            List<Tarefa> listaRecebida = service.listar(null, tituloQuery, null, null, null, null);
+
+            assertEquals(3, listaRecebida.size());
+            assertEquals(listaEsperada, listaRecebida);
+            verify(repository).pesquisar(null, null, null, null, null, null);
+        }
+
+        @ParameterizedTest
+        @ValueSource(strings = {
+                Tarefa.STATUS_A_FAZER,
+                Tarefa.STATUS_FAZENDO,
+                Tarefa.STATUS_FEITA,
+                Tarefa.STATUS_CANCELADA
+        })
+        void deveRetornarListaComStatusCorrespondente(String statusQuery){
+            Tarefa tarefaA = new Tarefa("t1", "Estudar BD2", statusQuery, false, null);
+            Tarefa tarefaB = new Tarefa("t2", "Estudar POO", statusQuery, false, null);
+
+            List<Tarefa> listaEsperada = List.of(tarefaA, tarefaB);
+            when(repository.pesquisar(null, null, statusQuery, null, null, null))
+                    .thenReturn(listaEsperada);
+
+            List<Tarefa> listaRecebida = service.listar(null, null, statusQuery, null, null, null);
+
+            assertEquals(2, listaRecebida.size());
+            assertEquals(listaEsperada, listaRecebida);
+            verify(repository).pesquisar(null, null, statusQuery, null, null, null);
+
+        }
+        @ParameterizedTest
+        @ValueSource(strings = {
+                "A Fazer",
+                "Fazendo",
+                "Feita",
+                "Cancelada"
+        })
+        void deveRetornarListaComStatusEmTextoCorrespondente(String statusQuery){
+            Tarefa tarefaA = new Tarefa("t1", "Estudar BD2", statusQuery, false, null);
+            Tarefa tarefaB = new Tarefa("t2", "Estudar POO", statusQuery, false, null);
+
+            List<Tarefa> listaEsperada = List.of(tarefaA, tarefaB);
+            when(repository.pesquisar(null, null, statusQuery, null, null, null))
+                    .thenReturn(listaEsperada);
+
+            List<Tarefa> listaRecebida = service.listar(null, null, statusQuery, null, null, null);
+
+            assertEquals(2, listaRecebida.size());
+            assertEquals(listaEsperada, listaRecebida);
+            verify(repository).pesquisar(null, null, statusQuery, null, null, null);
+        }
+
+        @ParameterizedTest
+        @NullAndEmptySource
+        void deveIgnorarStatusNuloOuVazio(String statusQuery){
+            Tarefa tarefaA = new Tarefa("t1", "Estudar BD2", Tarefa.STATUS_A_FAZER, true, null);
+            Tarefa tarefaB = new Tarefa("t2", "Estudar LES", Tarefa.STATUS_FAZENDO, false, null);
+            Tarefa tarefaC = new Tarefa("t3", "Estudar POO", Tarefa.STATUS_FEITA, false, null);
+            Tarefa tarefaD = new Tarefa("t4", "Estudar LRC", Tarefa.STATUS_CANCELADA, false, null);
+
+            List<Tarefa> listaEsperada = List.of(tarefaA, tarefaB, tarefaC, tarefaD);
+            when(repository.pesquisar(null, null, statusQuery, null, null, null))
+                    .thenReturn(listaEsperada);
+
+            List<Tarefa> listaRecebida = service.listar(null, null, statusQuery, null, null, null);
+
+            assertEquals(4, listaRecebida.size());
+            assertEquals(listaEsperada, listaRecebida);
+            verify(repository).pesquisar(null, null, statusQuery, null, null, null);
+        }
+
+        @ParameterizedTest
+        @ValueSource(strings = { "Texto Qualquer" })
+        void deveLancarBadRequestQuandoStatusInvalido(String statusQuery){
+            ResponseStatusException ex = assertThrows(ResponseStatusException.class,
+                    () -> service.listar(null, null, statusQuery, null, null, null));
+
+            assertEquals(HttpStatus.BAD_REQUEST, ex.getStatusCode());
+            verifyNoInteractions(repository);
+        }
+
+        @ParameterizedTest
+        @ValueSource(booleans = {
+                true,
+                false
+        })
+        void deveRetornarListaComPrioridadeCorrespondente(boolean prioridadeQuery){
+            Tarefa tarefaA = new Tarefa("t1", "Estudar BD2", Tarefa.STATUS_A_FAZER, prioridadeQuery, null);
+            Tarefa tarefaB = new Tarefa("t2", "Estudar POO", Tarefa.STATUS_FAZENDO, prioridadeQuery, null);
+
+            List<Tarefa> listaEsperada = List.of(tarefaA, tarefaB);
+            when(repository.pesquisar(null, null, null, prioridadeQuery, null, null))
+                    .thenReturn(listaEsperada);
+
+            List<Tarefa> listaRecebida = service.listar(null, null, null, prioridadeQuery, null, null);
+
+            assertEquals(2, listaRecebida.size());
+            assertEquals(listaEsperada, listaRecebida);
+            verify(repository).pesquisar(null, null, null, prioridadeQuery, null, null);
+        }
+
+        @Test
+        void deveIgnorarPrioridadeNull(){
+            Tarefa tarefaA = new Tarefa("t1", "Estudar BD2", Tarefa.STATUS_A_FAZER, true, null);
+            Tarefa tarefaB = new Tarefa("t2", "Estudar POO", Tarefa.STATUS_FAZENDO, false, null);
+
+            List<Tarefa> listaEsperada = List.of(tarefaA, tarefaB);
+            when(repository.pesquisar(null, null, null, null, null, null))
+                    .thenReturn(listaEsperada);
+
+            List<Tarefa> listaRecebida = service.listar(null, null, null, null, null, null);
+
+            assertEquals(2, listaRecebida.size());
+            assertEquals(listaEsperada, listaRecebida);
+            verify(repository).pesquisar(null, null, null, null, null, null);
+        }
+
+        @Test
+        void deveRetornarListaComDataLimiteDe(){
+            LocalDate dataLimiteA = LocalDate.of(2026, 12, 1);
+            LocalDate dataLimiteB = LocalDate.of(2026, 12, 5);
+            LocalDate dataLimiteDeQuery = LocalDate.of(2026, 11, 30);
+
+            Tarefa tarefaA = new Tarefa("t1", "Estudar BD2", Tarefa.STATUS_A_FAZER, false, dataLimiteA);
+            Tarefa tarefaB = new Tarefa("t2", "Estudar POO", Tarefa.STATUS_FAZENDO, false, dataLimiteB);
+
+            List<Tarefa> listaEsperada = List.of(tarefaA, tarefaB);
+            when(repository.pesquisar(null, null, null, null, dataLimiteDeQuery, null))
+                    .thenReturn(listaEsperada);
+
+            List<Tarefa> listaRecebida = service.listar(null, null, null, null, dataLimiteDeQuery, null);
+
+            assertEquals(2, listaRecebida.size());
+            assertEquals(listaEsperada, listaRecebida);
+            verify(repository).pesquisar(null, null, null, null, dataLimiteDeQuery, null);
+        }
+
+
+        @Test
+        void deveRetornarListaComDataLimiteAte(){
+            LocalDate dataLimiteA = LocalDate.of(2026, 12, 1);
+            LocalDate dataLimiteB = LocalDate.of(2026, 12, 3);
+            LocalDate dataLimiteAteQuery = LocalDate.of(2026, 12, 4);
+
+            Tarefa tarefaA = new Tarefa("t1", "Estudar BD2", Tarefa.STATUS_A_FAZER, false, dataLimiteA);
+            Tarefa tarefaB = new Tarefa("t2", "Estudar POO", Tarefa.STATUS_FAZENDO, false, dataLimiteB);
+
+            List<Tarefa> listaEsperada = List.of(tarefaA, tarefaB);
+            when(repository.pesquisar(null, null, null, null, null, dataLimiteAteQuery))
+                    .thenReturn(listaEsperada);
+
+            List<Tarefa> listaRecebida = service.listar(null, null, null, null, null, dataLimiteAteQuery);
+
+            assertEquals(2, listaRecebida.size());
+            assertEquals(listaEsperada, listaRecebida);
+            verify(repository).pesquisar(null, null, null, null, null, dataLimiteAteQuery);
+        }
+
+        @Test
+        void deveIgnorarDataLimiteNull(){
+            LocalDate dataLimiteA = LocalDate.of(2026, 11, 30);
+            LocalDate dataLimiteB = LocalDate.of(2026, 12, 4);
+
+            Tarefa tarefaA = new Tarefa("t1", "Estudar BD2", Tarefa.STATUS_A_FAZER, true, dataLimiteA);
+            Tarefa tarefaB = new Tarefa("t2", "Estudar POO", Tarefa.STATUS_FAZENDO, false, dataLimiteB);
+
+            List<Tarefa> listaEsperada = List.of(tarefaA, tarefaB);
+            when(repository.pesquisar(null, null, null, null, null, null))
+                    .thenReturn(listaEsperada);
+
+            List<Tarefa> listaRecebida = service.listar(null, null, null, null, null, null);
+
+            assertEquals(2, listaRecebida.size());
+            assertEquals(listaEsperada, listaRecebida);
+            verify(repository).pesquisar(null, null, null, null, null, null);
+        }
+
+        @Test
+        void deveLancarBadRequestQuandoDataAteAntesDataDe(){
+            LocalDate dataLimiteDe = LocalDate.of(2026, 12, 4);
+            LocalDate dataLimiteAte = LocalDate.of(2026, 11, 30);
+
+            ResponseStatusException ex = assertThrows(ResponseStatusException.class,
+                    () -> service.listar(null, null, null, null, dataLimiteDe, dataLimiteAte));
+
+            assertEquals(HttpStatus.BAD_REQUEST, ex.getStatusCode());
+            verifyNoInteractions(repository);
+        }
+
+        @Test
+        void deveRetornarListaComFiltrosCorrespondentes(){
+            String idQuery = "tarefa";
+            String tituloQuery = "Sprint";
+            String statusQuery = Tarefa.STATUS_A_FAZER;
+            boolean prioridadeQuery = true;
+            LocalDate dataLimiteDeQuery = LocalDate.of(2026, 11, 30);
+            LocalDate dataLimiteAteQuery = LocalDate.of(2026, 12, 4);
+
+            Tarefa tarefa = new Tarefa(
+                    "tarefa-01",
+                    "Entrega da Sprint 3 do Projeto da Clai",
+                    Tarefa.STATUS_A_FAZER,
+                    true,
+                    LocalDate.of(2026, 12, 2)
+            );
+
+            List<Tarefa> listaEsperada = List.of(tarefa);
+            when(repository.pesquisar(idQuery, tituloQuery, statusQuery, prioridadeQuery, dataLimiteDeQuery, dataLimiteAteQuery))
+                    .thenReturn(listaEsperada);
+
+            List<Tarefa> listaRecebida = service.listar(idQuery, tituloQuery, statusQuery, prioridadeQuery, dataLimiteDeQuery, dataLimiteAteQuery);
+
+            assertEquals(1, listaRecebida.size());
+            assertEquals(listaEsperada, listaRecebida);
+            verify(repository).pesquisar(idQuery, tituloQuery, statusQuery, prioridadeQuery, dataLimiteDeQuery, dataLimiteAteQuery);
+        }
+
+    }
 }
