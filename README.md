@@ -1,5 +1,11 @@
 # LES-trabalho-02-testes
 
+## Equipe de Desenvolvimento
+- Francisco Everton Maciel Rodrigues
+- Francisco Samily Silva de Souza
+- Manoel Victor dos Santos Dias Ferreira
+- Rhámede Maciel Alves
+
 ## Banco de dados
 
 A aplicação usa H2 em arquivo local (`data/lista_tarefas.mv.db`), sem precisar instalar ou configurar outro servidor de banco. Os dados permanecem após reiniciar a aplicação. O console web fica disponível em `/h2-console`; use a URL JDBC `jdbc:h2:file:./data/lista_tarefas`, usuário `sa` e senha vazia.
