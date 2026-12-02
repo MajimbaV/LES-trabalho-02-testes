@@ -38,14 +38,14 @@ function opcoesJson(metodo, corpo) {
 async function carregarTarefas() {
     try {
         const parametros = new URLSearchParams();
-        [
-            ['dataLimiteDe', 'filtro-data-limite-de'],
-            ['dataLimiteAte', 'filtro-data-limite-ate']
-        ].forEach(([parametro, campoId]) => {
-            const valor = document.getElementById(campoId).value.trim();
-            if (valor) parametros.set(parametro, valor);
-        });
-        const url = parametros.size ? `${API_URL}?${parametros}` : API_URL;
+        for (const [nome, entrada] of new FormData(document.getElementById('form-filtros'))) {
+            const valor = entrada.trim();
+            if (valor) parametros.set(nome, valor);
+        }
+        let url = parametros.size ? `${API_URL}?${parametros}` : API_URL;
+        if (parametros.size === 1 && parametros.get('status') === 'Feita') {
+            url = `${API_URL}/finalizadas`;
+        }
         const tarefas = await requisitar(url);
         renderizar(tarefas);
         mensagem.className = 'alert d-none';
@@ -61,6 +61,16 @@ async function atualizarTarefa(id, alteracoes) {
         opcoesJson('PUT', { ...tarefa, ...alteracoes })
     );
     await carregarTarefas();
+}
+
+async function executarAcaoTarefa(id, acao, mensagemErro, dados) {
+    const url = `${API_URL}/${encodeURIComponent(id)}/${acao}`;
+    try {
+        await requisitar(url, dados ? opcoesJson('PATCH', dados) : { method: 'PATCH' });
+        await carregarTarefas();
+    } catch (erro) {
+        mostrarMensagem(`${mensagemErro}: ${erro.message}`);
+    }
 }
 
 function criarBotao(rotulo, classe, acao, titulo = rotulo) {
@@ -127,15 +137,17 @@ function criarCartao(tarefa) {
     if (tarefa.status === 'A Fazer') {
         acoes.appendChild(criarBotao('Começar', 'btn-outline-primary btn-sm',
             () => atualizarTarefa(tarefa.id, { status: 'Fazendo' })));
-    } else if (tarefa.status === 'Fazendo') {
+    }
+    if (tarefa.status === 'A Fazer' || tarefa.status === 'Fazendo') {
         acoes.appendChild(criarBotao('Concluir', 'btn-outline-success btn-sm',
-            () => atualizarTarefa(tarefa.id, { status: 'Feita' })));
+            () => executarAcaoTarefa(tarefa.id, 'finalizar', 'Não foi possível concluir a tarefa')));
     }
 
     acoes.appendChild(criarBotao(
         tarefa.prioridade ? 'Tirar prioridade' : 'Priorizar',
         'btn-outline-warning btn-sm',
-        () => atualizarTarefa(tarefa.id, { prioridade: !tarefa.prioridade })
+        () => executarAcaoTarefa(tarefa.id, 'prioridade', 'Não foi possível alterar a prioridade',
+            { prioridade: !tarefa.prioridade })
     ));
     acoes.appendChild(criarBotao('Editar', 'btn-outline-secondary btn-sm', async () => {
         const novoTitulo = prompt('Edite o título da tarefa:', tarefa.titulo);
@@ -148,14 +160,8 @@ function criarCartao(tarefa) {
     }));
 
     if (tarefa.status !== 'Cancelada' && tarefa.status !== 'Feita') {
-        acoes.appendChild(criarBotao('Cancelar', 'btn-outline-danger btn-sm', async () => {
-            try {
-                await requisitar(`${API_URL}/${encodeURIComponent(tarefa.id)}/cancelar`, { method: 'PATCH' });
-                await carregarTarefas();
-            } catch (erro) {
-                mostrarMensagem(`Não foi possível cancelar a tarefa: ${erro.message}`);
-            }
-        }));
+        acoes.appendChild(criarBotao('Cancelar', 'btn-outline-danger btn-sm',
+            () => executarAcaoTarefa(tarefa.id, 'cancelar', 'Não foi possível cancelar a tarefa')));
     }
 
     acoes.appendChild(criarBotao('Excluir', 'btn-outline-dark btn-sm', async () => {

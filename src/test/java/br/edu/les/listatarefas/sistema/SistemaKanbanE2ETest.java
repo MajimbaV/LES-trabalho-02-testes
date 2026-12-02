@@ -1,9 +1,11 @@
 package br.edu.les.listatarefas.sistema;
 
+import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import br.edu.les.listatarefas.modelo.Tarefa;
 import br.edu.les.listatarefas.repository.TarefaRepository;
 import com.microsoft.playwright.Browser;
 import com.microsoft.playwright.BrowserType;
@@ -124,6 +126,68 @@ class SistemaKanbanE2ETest {
         feita.waitFor();
         assertTrue(feita.isVisible());
         assertTrue(feita.locator(".tarefa-titulo.text-decoration-line-through").isVisible());
+    }
+
+    @Test
+    void st04_deveCancelarTarefaPeloKanban() {
+        String titulo = "ST-04 tarefa a cancelar";
+        criarTarefaPelaInterface(titulo);
+
+        localizarCartao("#col-a-fazer", titulo).getByRole(AriaRole.BUTTON,
+                new Locator.GetByRoleOptions().setName("Cancelar")).click();
+
+        Locator cancelada = localizarCartao("#col-cancelada", titulo);
+        assertThat(cancelada).isVisible();
+        assertThat(cancelada.getByRole(AriaRole.BUTTON,
+                new Locator.GetByRoleOptions().setName("Cancelar"))).hasCount(0);
+    }
+
+    @Test
+    void st05_devePesquisarPorAtributosEListarSomenteFinalizadas() {
+        repository.save(new Tarefa("filtro-1", "Revisar Relatório", Tarefa.STATUS_A_FAZER, true, null));
+        repository.save(new Tarefa("filtro-2", "Enviar relatório", Tarefa.STATUS_FEITA, false, null));
+        repository.save(new Tarefa("filtro-3", "Revisar planilha", Tarefa.STATUS_A_FAZER, false, null));
+        page.reload();
+
+        Locator cartoes = page.locator("#quadro-tarefas .task-card");
+        assertThat(cartoes).hasCount(3);
+
+        Locator pesquisar = page.locator("#form-filtros button[type=submit]");
+        page.locator("#filtro-titulo").fill("RELAT");
+        page.locator("#filtro-prioridade").selectOption("true");
+        pesquisar.click();
+        assertThat(cartoes).hasCount(1);
+        assertThat(localizarCartao("#col-a-fazer", "Revisar Relatório")).isVisible();
+
+        page.locator("#limpar-filtros").click();
+        assertThat(cartoes).hasCount(3);
+        page.locator("#filtro-status").selectOption(Tarefa.STATUS_FEITA);
+        pesquisar.click();
+        assertThat(cartoes).hasCount(1);
+        assertThat(localizarCartao("#col-feita", "Enviar relatório")).isVisible();
+    }
+
+    @Test
+    void st06_deveEditarEExcluirTarefaPeloKanban() {
+        String original = "ST-06 título original";
+        String editado = "ST-06 título editado";
+        criarTarefaPelaInterface(original);
+
+        page.onceDialog(dialogo -> dialogo.accept(editado));
+        localizarCartao("#col-a-fazer", original).getByRole(AriaRole.BUTTON,
+                new Locator.GetByRoleOptions().setName("Editar")).click();
+        Locator cartaoEditado = localizarCartao("#col-a-fazer", editado);
+        assertThat(cartaoEditado).isVisible();
+        assertThat(localizarCartao("#col-a-fazer", original)).hasCount(0);
+
+        page.onceDialog(dialogo -> dialogo.accept());
+        cartaoEditado.getByRole(AriaRole.BUTTON,
+                new Locator.GetByRoleOptions().setName("Excluir")).click();
+        assertThat(cartaoEditado).hasCount(0);
+        page.waitForResponse(resposta -> resposta.url().endsWith("/api/tarefas"),
+                () -> page.reload());
+        assertThat(cartaoEditado).hasCount(0);
+        assertTrue(repository.findAll().isEmpty());
     }
 
     private void criarTarefaPelaInterface(String titulo) {

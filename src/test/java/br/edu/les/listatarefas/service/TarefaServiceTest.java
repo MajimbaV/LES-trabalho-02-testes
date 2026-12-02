@@ -7,6 +7,7 @@ import static org.mockito.Mockito.*;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 import br.edu.les.listatarefas.dto.PrioridadeRequest;
 import br.edu.les.listatarefas.dto.TarefaRequest;
@@ -45,7 +46,7 @@ class TarefaServiceTest {
 
             Tarefa criada = service.criar(new TarefaRequest(null, "  Estudar testes  ", null, null, null));
 
-            assertNotNull(criada.getId());
+            assertEquals(criada.getId(), UUID.fromString(criada.getId()).toString());
             assertEquals("Estudar testes", criada.getTitulo());
             assertEquals(Tarefa.STATUS_A_FAZER, criada.getStatus());
             assertFalse(criada.isPrioridade());
@@ -59,7 +60,7 @@ class TarefaServiceTest {
             when(repository.save(any(Tarefa.class))).thenAnswer(inv -> inv.getArgument(0));
 
             LocalDate dataLimite = LocalDate.of(2026, 12, 1);
-            Tarefa criada = service.criar(new TarefaRequest("t1", " Fazer Trabalho de Testes ", "Fazendo", true, dataLimite));
+            Tarefa criada = service.criar(new TarefaRequest(" t1 ", " Fazer Trabalho de Testes ", "Fazendo", true, dataLimite));
 
             assertEquals("t1", criada.getId());
             assertEquals("Fazer Trabalho de Testes", criada.getTitulo());
@@ -80,10 +81,12 @@ class TarefaServiceTest {
             verify(repository, never()).save(any());
         }
 
-        @Test
-        void deveLancarBadRequestQuandoTituloForEmBranco() {
+        @ParameterizedTest
+        @NullAndEmptySource
+        @ValueSource(strings = "   ")
+        void deveLancarBadRequestQuandoTituloEstiverAusente(String titulo) {
             ResponseStatusException ex = assertThrows(ResponseStatusException.class,
-                    () -> service.criar(new TarefaRequest(null, "   ", null, false, null)));
+                    () -> service.criar(new TarefaRequest(null, titulo, null, false, null)));
 
             assertEquals(HttpStatus.BAD_REQUEST, ex.getStatusCode());
             verify(repository, never()).save(any());

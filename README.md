@@ -55,11 +55,15 @@ IDs inexistentes retornam `404`; dados inválidos retornam `400`.
 O quadro Kanban fica disponível na raiz da aplicação (`http://localhost:8080/`).
 Os arquivos de apresentação ficam em `src/main/resources/templates` e
 `src/main/resources/static`. A interface permite criar tarefas com data limite
-opcional, pesquisar por período de data limite, editar, priorizar, cancelar,
-excluir e mover tarefas entre colunas.
+opcional, editar, priorizar, cancelar, excluir e mover tarefas entre colunas.
+No formulário de pesquisa, os filtros por ID, título, status, prioridade e período
+de data limite podem ser combinados. Selecione **Somente finalizadas** no campo
+**Status** e clique em **Pesquisar** para ver apenas as tarefas concluídas.
 
 ## Executar e testar
 
 Requer Java 21 e Maven. Inicie a aplicação com `mvn spring-boot:run` e execute os
 testes com `mvn test`. A aplicação usa o H2 em arquivo configurado acima; os testes
 usam um banco em memória isolado.
+
+A cobertura por requisito e os resultados da suíte estão no [relatório de testes](RELATORIO.md).
