@@ -27,7 +27,9 @@ public class TarefaRepositoryTest {
         log.info("Salvando tarefas de teste no banco H2...");
         repository.saveAll(List.of(
                 new Tarefa("1", "Estudar Java", Tarefa.STATUS_FEITA, false, null),
-                new Tarefa("2", "Estudar Spring", Tarefa.STATUS_A_FAZER, false, null)));
+                new Tarefa("2", "Estudar Spring", Tarefa.STATUS_A_FAZER, false, null),
+                new Tarefa("3", "Revisar testes", Tarefa.STATUS_FAZENDO, false, null),
+                new Tarefa("4", "Planejar revisão", Tarefa.STATUS_CANCELADA, false, null)));
 
         log.info("Buscando tarefas com status 'Feita'...");
         var resultado = repository.findByStatus("Feita");
