@@ -144,7 +144,7 @@ public class TarefaService {
     }
 
     private static void validarStatusOpcional(String status) {
-        if (status != null) {
+        if (status != null && !status.isBlank()) {
             validarStatus(status);
         }
     }
